@@ -61,6 +61,16 @@ class TestSatisfies:
         assert semver.satisfies("0.2.5", "^0.2.3")
         assert not semver.satisfies("0.3.0", "^0.2.3")  # caret pins minor when major is 0
 
+    def test_partial_zero_caret(self):
+        for spec in ("^0", "^0.x"):
+            assert semver.satisfies("0.9.7", spec)
+            assert not semver.satisfies("1.0.0", spec)
+        for spec in ("^0.0", "^0.0.x"):
+            assert semver.satisfies("0.0.7", spec)
+            assert not semver.satisfies("0.1.0", spec)
+        assert not semver.satisfies("0.0.1", "^0.0.0")
+        assert semver.satisfies("2.3.4", "^*")
+
     def test_tilde(self):
         assert semver.satisfies("1.2.9", "~1.2.0")
         assert not semver.satisfies("1.3.0", "~1.2.0")
