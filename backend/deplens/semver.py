@@ -227,9 +227,12 @@ def _parse_simple(token: str) -> List[_Comparator]:
 
     # Caret: compatible within the left-most non-zero component.
     if op == "^":
-        if major > 0 or major_wild:
+        if major_wild:
+            return [_Comparator(">=", Version(0, 0, 0))]
+        # Missing components stay flexible even when all supplied parts are zero.
+        if major > 0 or minor_wild:
             upper = Version(major + 1, 0, 0)
-        elif minor > 0 or minor_wild:
+        elif minor > 0 or patch_wild:
             upper = Version(0, minor + 1, 0)
         else:
             upper = Version(0, 0, patch + 1)
